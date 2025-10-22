@@ -8,11 +8,11 @@ namespace BunsChatApi.Search;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddSearchProxy(this IServiceCollection serviceCollection, IConfiguration configuration)
+    public static IServiceCollection AddSearch(this IServiceCollection serviceCollection, IConfiguration configuration)
     {
-        serviceCollection.Configure<SearchApiSettings>(configuration.GetRequiredSection(nameof(SearchApiSettings)));
+        serviceCollection.Configure<SearchHubSettings>(configuration.GetRequiredSection(nameof(SearchHubSettings)));
 
-        serviceCollection.AddHttpClient<ISearchServiceProxy, SearchServiceProxy>();
+        serviceCollection.AddSingleton<ISearchClientService, SearchClientService>();
         
         return serviceCollection;
     }

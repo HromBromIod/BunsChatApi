@@ -1,19 +1,18 @@
-﻿using BunsChatApi.Search.Models;
-using BunsChatApi.Search.Services;
+﻿using BunsChatApi.Search.Services;
 using Microsoft.AspNetCore.SignalR;
 
 namespace BunsChatApi.Web.SignalR;
 
 public class BunsChatHub(
-    ISearchServiceProxy searchServiceProxy,
+    ISearchClientService searchClientService,
     ILogger<BunsChatHub> logger) : Hub
 {
-    public async Task SendMessage(string bunName, int searchParameter)
+    public async Task SendMessage(string bunName, string searchParameter)
     {
         var connectionId = Context.ConnectionId;
         var requestId = Guid.NewGuid().ToString();
         
-        logger.LogInformation($"Запрос от {connectionId}: {bunName}, {(SearchParameter)searchParameter}");
+        logger.LogInformation($"Запрос от {connectionId}: {bunName}, {searchParameter}");
 
         try
         {
@@ -21,7 +20,7 @@ public class BunsChatHub(
 
             object responseArgument;
             
-            var response = await searchServiceProxy.SearchAsync(bunName, (SearchParameter)searchParameter, CancellationToken.None);
+            var response = await searchClientService.SearchAsync(bunName, searchParameter, CancellationToken.None);
             if (response == null)
             {
                 responseArgument = new
@@ -34,8 +33,8 @@ public class BunsChatHub(
                 responseArgument = new
                 {
                     BunName = response.BunName,
-                    Parameter = response.SearchParameter,
-                    Text = response.Message
+                    Text = response.MessageText,
+                    Parameter = response.SearchParameter
                 };
             }
             

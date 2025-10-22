@@ -1,6 +1,6 @@
 ﻿namespace BunsChatApi.Core.Settings;
 
-public class SearchApiSettings
+public class SearchHubSettings
 {
     public required string Url { get; init; }
     public required string BunHistory { get; init; }
