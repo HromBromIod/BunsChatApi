@@ -11,8 +11,10 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddSearch(this IServiceCollection serviceCollection, IConfiguration configuration)
     {
         serviceCollection.Configure<SearchHubSettings>(configuration.GetRequiredSection(nameof(SearchHubSettings)));
+        serviceCollection.Configure<SearchStreamingHubSettings>(configuration.GetRequiredSection(nameof(SearchStreamingHubSettings)));
 
         serviceCollection.AddSingleton<ISearchClientService, SearchClientService>();
+        serviceCollection.AddSingleton<ISearchStreamingClientService, SearchStreamingClientService>();
         
         return serviceCollection;
     }

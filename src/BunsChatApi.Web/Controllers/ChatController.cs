@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text;
 using BunsChatApi.Search.Services;
 using BunsChatApi.Web.Contarcts;
 using Microsoft.AspNetCore.Mvc;
@@ -8,7 +9,8 @@ namespace BunsChatApi.Web.Controllers;
 [ApiController]
 [Route("api/v1/chat")]
 public class ChatController(
-    ISearchClientService searchClientService) : ControllerBase
+    ISearchClientService searchClientService,
+    ISearchStreamingClientService searchStreamingClientService) : ControllerBase
 {
     [HttpGet("bun/{bunName}")]
     public async Task<ActionResult> SearchBun(
@@ -27,5 +29,21 @@ public class ChatController(
             MessageText = result.MessageText
         };
         return Ok(response);
+    }
+
+    [HttpGet("bun/{bunName}/streaming")]
+    public async Task<IActionResult> SearchBunStreaming(
+        [FromRoute(Name = "bunName"), Required] string bunName,
+        [FromQuery(Name = "searchParameter")] string parameter,
+        CancellationToken cancellationToken)
+    {
+        var resultText = new StringBuilder();
+
+        await foreach (var chunk in searchStreamingClientService.SearchStreamingAsync(bunName, parameter, cancellationToken))
+        {
+            resultText.Append(chunk.MessageTextChunk);
+        }
+
+        return Ok(resultText.ToString());
     }
 }

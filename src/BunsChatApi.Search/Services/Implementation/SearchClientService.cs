@@ -1,4 +1,6 @@
-﻿using BunsChatApi.Core.Settings;
+﻿using System.Runtime.CompilerServices;
+using System.Threading.Channels;
+using BunsChatApi.Core.Settings;
 using BunsChatApi.Search.Contracts;
 using BunsChatApi.Search.Models;
 using Microsoft.AspNetCore.SignalR.Client;
@@ -39,9 +41,15 @@ internal class SearchClientService : ISearchClientService
         if (!isConnected)
             return null;
 
-        return await _connection.InvokeAsync<SearchBunResponse>(methodName, new SearchBunRequest { BunName = bunName }, cancellationToken);
+        var request = new SearchBunRequest
+        {
+            RequestId = Guid.NewGuid().ToString(),
+            BunName = bunName,
+            SearchType = string.Empty
+        };
+        return await _connection.InvokeAsync<SearchBunResponse>(methodName, request, cancellationToken);
     }
-
+    
     public async ValueTask DisposeAsync()
     {
         await _connection.DisposeAsync();
@@ -83,12 +91,12 @@ internal class SearchClientService : ISearchClientService
 
             await _connection.StartAsync(cancellationToken);
             
-            _logger.LogInformation("Connected to BunHub. Connection ID: {ConnectionId}", _connection.ConnectionId);
+            _logger.LogInformation("Connected to SearchHub. Connection ID: {ConnectionId}", _connection.ConnectionId);
             return true;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to connect to BunHub at {HubUrl}", _searchHubOptions.Value.Url);
+            _logger.LogError(ex, "Failed to connect to SearchHub at {HubUrl}", _searchHubOptions.Value.Url);
             return false;
         }
     }
