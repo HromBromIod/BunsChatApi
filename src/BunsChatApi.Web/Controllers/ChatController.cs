@@ -26,7 +26,8 @@ public class ChatController(
         {
             BunName = result.BunName,
             SearchParameter = result.SearchParameter,
-            MessageText = result.MessageText
+            MessageText = result.MessageText,
+            Metadata = result.Metadata
         };
         return Ok(response);
     }
@@ -39,11 +40,17 @@ public class ChatController(
     {
         var resultText = new StringBuilder();
 
+        var metadataSet = new HashSet<(string? machine_name, int? process_id)>();
         await foreach (var chunk in searchStreamingClientService.SearchStreamingAsync(bunName, parameter, cancellationToken))
         {
             resultText.Append(chunk.MessageTextChunk);
+            metadataSet.Add((chunk.Metadata?.MachineName, chunk.Metadata?.ProcessId));
         }
-
-        return Ok(resultText.ToString());
+        
+        return Ok(new
+        {
+            response = resultText.ToString(),
+            metadata = metadataSet.Select(meta => new { meta.machine_name, meta.process_id }).ToList()
+        });
     }
 }

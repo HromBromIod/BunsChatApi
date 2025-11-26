@@ -1,6 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-using System.Threading.Channels;
-using BunsChatApi.Core.Settings;
+﻿using BunsChatApi.Core.Settings;
 using BunsChatApi.Search.Contracts;
 using BunsChatApi.Search.Models;
 using Microsoft.AspNetCore.SignalR.Client;

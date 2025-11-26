@@ -10,4 +10,6 @@ public class ChatResponse
     public string? SearchParameter { get; set; }
     [JsonPropertyName("message_text")]
     public string? MessageText { get; set; }
+    [JsonPropertyName("metadata")]
+    public object? Metadata { get; set; }
 }
